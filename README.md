@@ -7,6 +7,26 @@
 negatives are kept; a seal certifies re-verification at sealing time, not
 third-party identity.
 
+## Audit it yourself
+
+```bash
+git clone --depth 1 https://github.com/cainstudio/cain-42-algorithmic-rsi-evidence && cd cain-42-algorithmic-rsi-evidence
+python3 -m venv v && v/bin/pip install -r requirements-audit.txt
+v/bin/python verify_all.py --full        # run every bundle's verifier (can take several minutes)
+v/bin/python verify_all.py               # quick: integrity checks; a skipped verifier shows as PARTIAL, not PASS
+```
+
+For each bundle, `verify_all.py` checks the OMEGA seal's Ed25519 signature, recomputes the Merkle root inside that seal, hashes every file, compares all names and bytes with a signed content ledger, and runs the bundle's own verifier on a clean copy. Exit code 0 means every bundle passed; 1 means a check failed; 2 means something was not checked.
+
+**Our own full run: 34 of 36 PASS, 2 FAIL, 0 PARTIAL, 0 UNSUPPORTED, 0 BLOCKED** (`REFERENCE_RESULTS.json`).
+
+| Not a PASS | State | Why |
+|---|---|---|
+| `rsi-kit-2-2026-11-30` | FAIL | a reviewer kit, not a study: it expects the vendor's clawx-site/evidence directory layout |
+| `rsi-reviewer-kit-2026-11-30` | FAIL | a reviewer kit, not a study: it expects the vendor's clawx-site/evidence directory layout |
+
+PASS means the published records are intact and internally consistent. It does not re-run the experiments and is not a third-party review: the seals, ledger, verifiers and this script all come from CAIN-42.
+
 ## Bundles
 
 - `blc-blocked-redecision-2026-11-30`
